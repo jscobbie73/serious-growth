@@ -22,6 +22,7 @@ struct WorkoutSessionView: View {
     @State private var restTimer: Timer?
     @State private var showExercisePicker: MuscleGroupAssignment? = nil
     @State private var showFinishConfirm = false
+    @State private var showDiscardConfirm = false
     @State private var workoutStartTime = Date()
 
     private var useKg: Bool { appStates.first?.useKilograms ?? false }
@@ -56,7 +57,7 @@ struct WorkoutSessionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") { showDiscardConfirm = true }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Finish") { showFinishConfirm = true }
@@ -68,6 +69,11 @@ struct WorkoutSessionView: View {
                 Button("Finish & Save") { finishWorkout() }
                 Button("Cancel", role: .cancel) {}
             }
+            .confirmationDialog("Discard this workout?", isPresented: $showDiscardConfirm, titleVisibility: .visible) {
+                Button("Discard", role: .destructive) { discardWorkout() }
+                Button("Keep Going", role: .cancel) {}
+            }
+            .interactiveDismissDisabled()
             .sheet(item: $showExercisePicker) { assignment in
                 if let session {
                     ExercisePickerView(
@@ -159,10 +165,10 @@ struct WorkoutSessionView: View {
     private func preferredExercise(for group: String) -> String {
         // Use most recently performed exercise for this group, or first default
         let recent = allSessions
+            .sorted { $0.date > $1.date }
             .flatMap { $0.sessionExercises }
-            .filter { $0.muscleGroup == group }
-            .sorted { $0.sortOrder > $1.sortOrder }
-            .first?.exerciseName
+            .first { $0.muscleGroup == group }?
+            .exerciseName
         return recent ?? ExerciseLibrary.defaultExercises(for: group).first ?? group
     }
 
@@ -189,6 +195,14 @@ struct WorkoutSessionView: View {
     }
 
     // MARK: - Finish
+
+    /// The session is saved as soon as this view opens, so cancelling has to delete it.
+    /// Otherwise Home counts it as today's workout and hides the start button.
+    private func discardWorkout() {
+        if let session { context.delete(session) }
+        session = nil
+        dismiss()
+    }
 
     private func finishWorkout() {
         session?.durationSeconds = Int(Date().timeIntervalSince(workoutStartTime))

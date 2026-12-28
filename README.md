@@ -1,6 +1,8 @@
-# Serious Growth — iOS Gym Tracker
+# Serious Growth
 
-A native iOS app for tracking the **Serious Growth Level 1 bodybuilding program** — 18 weeks, 4 days per week, full weight tracking, progress charts, cardio logging, streaks, and iCloud sync.
+iOS app that runs the 18-week Serious Growth Level 1 lifting program. It loads each day's workout, logs sets and weights, times your rest, charts progress, and syncs over iCloud.
+
+Built with SwiftUI, SwiftData and Swift Charts. Needs iOS 17 and Xcode 15.
 
 ---
 
